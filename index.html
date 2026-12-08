@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="hu" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuliKamu 12/A - Szoftverfejlesztői Kiadás | try { tanulás(); } catch { kamu(); }</title>
+    <!-- Tailwind CSS betöltése -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono betűtípusok -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Finom füzetrácsos + mátrix háttérminta a hero szekcióhoz */
+        .notebook-grid {
+            background-image: linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased flex flex-col min-h-screen selection:bg-violet-500 selection:text-white">
+
+    <!-- Fejléc (Header) és Navigáció -->
+    <header class="bg-slate-950/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Márkanév / Logó -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="#generator" class="flex items-center gap-2.5 text-xl font-black text-white tracking-tight">
+                        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center text-base font-mono font-bold shadow-lg shadow-violet-500/25">&lt;/&gt;</span>
+                        <span>Suli<span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">Kamu</span> <span class="text-xs font-mono bg-slate-800 text-emerald-400 px-2 py-0.5 rounded-md border border-slate-700">12/A</span></span>
+                    </a>
+                </div>
+
+                <!-- Asztali navigáció -->
+                <nav class="hidden md:flex space-x-8" aria-label="Fő navigáció">
+                    <a href="#generator" class="text-slate-300 hover:text-violet-400 font-medium transition-colors py-2">Kifogás Compiler</a>
+                    <a href="#tulelo-csomagok" class="text-slate-300 hover:text-violet-400 font-medium transition-colors py-2">Dev Túlélő Csomagok</a>
+                    <a href="#velemenyek" class="text-slate-300 hover:text-violet-400 font-medium transition-colors py-2">12/A Értékelések</a>
+                    <a href="#bekuldes" class="text-slate-300 hover:text-violet-400 font-medium transition-colors py-2">Pull Request (Kamu Beküldés)</a>
+                </nav>
+
+                <!-- Mobil menü gomb -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" type="button" class="p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-expanded="false" aria-label="Menü megnyitása">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil lenyíló menü -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-4 space-y-1 shadow-2xl">
+            <a href="#generator" class="block px-3 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-violet-400 hover:bg-slate-800">⚡ Kifogás Compiler</a>
+            <a href="#tulelo-csomagok" class="block px-3 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-violet-400 hover:bg-slate-800">💻 Dev Túlélő Csomagok</a>
+            <a href="#velemenyek" class="block px-3 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-violet-400 hover:bg-slate-800">🏆 12/A Értékelések</a>
+            <a href="#bekuldes" class="block px-3 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-violet-400 hover:bg-slate-800">🔀 Pull Request Beküldés</a>
+        </div>
+    </header>
+
+    <!-- Fő tartalom -->
+    <main class="flex-grow">
+
+        <!-- Hero & Fő Interaktív Kifogás Generátor Szekció -->
+        <section id="generator" class="relative notebook-grid border-b border-slate-800/80 pt-10 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">
+            <!-- Háttér fényeffektek -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-72 bg-violet-600/15 blur-[110px] pointer-events-none"></div>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <!-- Hero Cím -->
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <span class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-slate-900 text-emerald-400 font-mono text-xs sm:text-sm font-bold mb-5 border border-emerald-500/30 shadow-lg">
+                        <span>try { haziFeladat(); } catch (KretaException e) { kamu(); }</span>
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4 leading-tight">
+                        SuliKamu <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-emerald-400">12/A Dev Edition</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl text-slate-300 font-medium">
+                        Mert a „kutya megette a házit” már az őskorban is <code class="text-rose-400 bg-slate-900 px-1.5 py-0.5 rounded font-mono text-base">Deprecated</code> volt. A 12/A szoftverfejlesztő osztály hivatalos túlélőkészlete!
+                    </p>
+                </div>
+
+                <!-- Fő Kifogás Generátor Kártya -->
+                <div class="bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-3xl p-5 sm:p-8 lg:p-10 shadow-2xl shadow-black/60">
+                    
+                    <!-- Kategória választó fülek -->
+                    <div class="mb-6">
+                        <p class="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 mb-3 text-center sm:text-left">
+                            // 1. Válaszd ki a kivételt (Exception Type):
+                        </p>
+                        <div id="category-tabs" class="flex flex-wrap gap-2 sm:gap-2.5 justify-center sm:justify-start" role="tablist">
+                            <button type="button" data-category="kod" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-violet-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/40">
+                                💻 Kód / Projekt / Git katasztrófa
+                            </button>
+                            <button type="button" data-category="hazi" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700">
+                                📝 Nincs kész a házi / beadandó
+                            </button>
+                            <button type="button" data-category="keses" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700">
+                                ⏰ Elkéstem az első óráról
+                            </button>
+                            <button type="button" data-category="feleles" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700">
+                                💀 Felelés / Doga StackOverflow
+                            </button>
+                            <button type="button" data-category="tesi" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700">
+                                👟 Tesi cucc 404 Not Found
+                            </button>
+                            <button type="button" data-category="mav" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700">
+                                🚆 MÁV / Volánbusz Infinite Loop
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Generált Kifogás Kijelző + Try-Catch Konzol -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 sm:p-8 mb-6 relative overflow-hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 font-semibold uppercase tracking-wider mb-3">
+                            <span id="active-category-badge" class="text-violet-400">💻 Exception: Kód / Projekt / Git katasztrófa</span>
+                            <span id="compile-status" class="text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> BUILD SUCCEEDED (0 errors, 12 warnings)
+                            </span>
+                        </div>
+                        <blockquote id="excuse-text" class="text-xl sm:text-2xl font-bold text-white leading-relaxed min-h-[84px] flex items-center transition-opacity duration-200">
+                            „Tanár úr, a kódom még 5 perce hibátlanul futott a localhoston, de amint ránéztem, a kvantumállapota összeomlott és NullPointerExceptiont dobott!”
+                        </blockquote>
+
+                        <!-- Mini Try-Catch Kifogás Konzol -->
+                        <div class="mt-5 pt-4 border-t border-slate-800/90 font-mono text-xs sm:text-sm text-slate-400 bg-slate-900/60 rounded-xl p-3.5 overflow-x-auto">
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                                <span>TERMINAL — 12A_Survival_Console.sh</span>
+                                <span class="text-fuchsia-400">UTF-8</span>
+                            </div>
+                            <pre id="console-output" class="text-emerald-300 whitespace-pre-wrap leading-relaxed">try {
+  submitHomework("12/A_Project");
+} catch (NullPointerException err) {
+  console.warn("Localhoston még ment, esküszöm!");
+}</pre>
+                        </div>
+                    </div>
+
+                    <!-- Hihetőség-mérő & Tanári reakció előrejelzés rács -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                        <!-- Hihetőség-mérő -->
+                        <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">📊 Hihetőség-mérő (Unit Test)</span>
+                                <span id="believability-score" class="text-lg font-black text-emerald-400">84%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden mb-2.5 border border-slate-700">
+                                <div id="believability-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 84%;"></div>
+                            </div>
+                            <p id="believability-label" class="text-sm font-medium text-slate-200">
+                                84% – A szakmai tanár is bólogat rá, mert vele is megtörtént már péntek délután.
+                            </p>
+                        </div>
+
+                        <!-- Tanári reakció előrejelzés -->
+                        <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 mb-1.5">🔮 Tanári / Szakmai tanári reakció</span>
+                            <p id="teacher-reaction" class="text-sm sm:text-base font-medium text-fuchsia-200 leading-snug">
+                                „Nyisd meg a Git logot, mutasd meg az utolsó commit időbélyegét, és ha tényleg csak egy pontosvessző hiányzik, elengedem!”
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Műveleti gombok -->
+                    <div class="flex flex-col sm:flex-row gap-3.5 justify-center">
+                        <button id="new-excuse-btn" type="button" class="flex-1 sm:flex-initial px-7 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-extrabold text-base shadow-lg shadow-violet-600/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <span>⚡</span> Compile Új Kifogás!
+                        </button>
+                        <button id="copy-excuse-btn" type="button" class="flex-1 sm:flex-initial px-7 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-base border border-slate-600 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <span>📋</span> Másolás Krétába / Discordra
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 12/A Szoftverfejlesztői Túlélő Csomagok -->
+        <section id="tulelo-csomagok" class="py-16 sm:py-24 bg-slate-950">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-violet-400 font-mono font-bold text-sm uppercase tracking-wider">// Enterprise 12/A Architecture</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-2 mb-4">12/A Szoftverfejlesztői Túlélő Csomagok</h2>
+                    <p class="text-slate-400 text-lg">
+                        Hogyan éld túl az érettségi évet minimális kódírással és maximális hibakezeléssel.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Csomag 1: Try-Catch Alapcsomag -->
+                    <article class="bg-slate-900 border border-slate-800 hover:border-violet-500/60 rounded-3xl p-8 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-violet-500/15 border border-violet-500/30 text-2xl font-mono font-bold text-violet-300 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                { }
+                            </div>
+                            <h3 class="text-xl font-extrabold text-white mb-3">Try-Catch Alapcsomag™</h3>
+                            <p class="text-slate-400 leading-relaxed mb-6">
+                                Miért javítanád ki a hibát, ha el is nyelheted egy üres <code class="text-violet-300 font-mono text-xs bg-slate-950 px-1.5 py-0.5 rounded">catch (Exception e) {}</code> blokkal? Alkalmazható matekdogára, töri felelésre és reggeli ébresztőre is.
+                            </p>
+                        </div>
+                        <button type="button" data-tip="Tipp aktiválva: Ha a tanár rákérdez, miért nem csinál semmit a programod, mondd azt: 'A hibakezelés olyan jól sikerült, hogy még a hibaüzenetet is elkapta!'" class="tip-btn w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-violet-600 text-slate-200 hover:text-white font-bold text-sm transition-colors">
+                            catch(e) Trükk Megtekintése
+                        </button>
+                    </article>
+
+                    <!-- Csomag 2: Git Blame & Force Push Pro -->
+                    <article class="bg-slate-900 border border-slate-800 hover:border-fuchsia-500/60 rounded-3xl p-8 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-500/30 text-2xl font-mono font-bold text-fuchsia-300 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                git
+                            </div>
+                            <h3 class="text-xl font-extrabold text-white mb-3">Git Blame & Force Push Pro</h3>
+                            <p class="text-slate-400 leading-relaxed mb-6">
+                                Csoportmunkában valaki elrontotta a repót? Használd a <code class="text-fuchsia-300 font-mono text-xs bg-slate-950 px-1.5 py-0.5 rounded">git push --force</code> parancsot, írd át a commit history-t, és fogd a merge conflictra a hiányzó dokumentációt!
+                            </p>
+                        </div>
+                        <button type="button" data-tip="Tipp aktiválva: 'Tanár úr, feltöltöttem a repóba, csak valószínűleg a detached HEAD miatt nem látszik a main branchen!'" class="tip-btn w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-fuchsia-600 text-slate-200 hover:text-white font-bold text-sm transition-colors">
+                            --force Trükk Megtekintése
+                        </button>
+                    </article>
+
+                    <!-- Csomag 3: Ultimate Gemini Enterprise -->
+                    <article class="bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-3xl p-8 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                ✨
+                            </div>
+                            <h3 class="text-xl font-extrabold text-white mb-3">Ultimate Gemini Enterprise</h3>
+                            <p class="text-slate-400 leading-relaxed mb-6">
+                                Amikor a kódodban olyan könyvtárakat importálsz, amik még nem is léteznek. Hivatkozz bátran „kvantum-optimalizált AI hallucinációra”, és a tanár elismerően fog bólogatni.
+                            </p>
+                        </div>
+                        <button type="button" data-tip="Tipp aktiválva: 'Ez nem bug, hanem egy önfejlesztő neurális hálózat korai stádiuma, ami épp most tanulja a szintaxist!'" class="tip-btn w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white font-bold text-sm transition-colors">
+                            AI Hallucináció Trükk
+                        </button>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 12/A Szoftverfejlesztő Osztály Értékelései -->
+        <section id="velemenyek" class="py-16 sm:py-24 bg-slate-900/60 border-y border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-emerald-400 font-mono font-bold text-sm uppercase tracking-wider">// Production Reviews - Class 12/A</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-2 mb-4">Mit mond a 12/A szoftverfejlesztő elitje?</h2>
+                    <p class="text-slate-400 text-lg">
+                        Éles környezetben tesztelt visszajelzések az osztály legkeményebb kódereitől.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 1. Horváth Vencel -->
+                    <blockquote class="bg-slate-950 border border-violet-500/40 rounded-3xl p-7 flex flex-col justify-between shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                                    try { figyel(); } catch { "tessék?"; }
+                                </span>
+                                <span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-slate-300 italic mb-6 leading-relaxed">
+                                „Amikor órán épp a kódomon gondolkodom, és a tanár váratlanul szólít, reflexből csak annyit mondok: <strong class="text-violet-300">„tessék?”</strong>. Utána viszont azonnal bedobok ebből a generátorból egy <code class="text-violet-300 font-mono text-xs">try-catch</code>-es NullPointerException dumát, a tanár meg csak néz rám, mint egy üres 404-es hibaoldalra, és beírja az ötöst!”
+                            </p>
+                        </div>
+                        <footer class="flex items-center gap-3.5 pt-4 border-t border-slate-800/80">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white font-black flex items-center justify-center shadow-md">HV</div>
+                            <div>
+                                <div class="font-bold text-white flex items-center gap-2 flex-wrap">
+                                    <span>Horváth Vencel</span>
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 border border-violet-500/30">tessék?</span>
+                                </div>
+                                <div class="text-xs text-violet-400 font-semibold mt-0.5">12/A • Szoftverfejlesztő & Try-Catch Mester</div>
+                            </div>
+                        </footer>
+                    </blockquote>
+
+                    <!-- 2. Parti Zsombor -->
+                    <blockquote class="bg-slate-950 border border-fuchsia-500/40 rounded-3xl p-7 flex flex-col justify-between shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">
+                                    pubilc satitc viod mian()
+                                </span>
+                                <span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-slate-300 italic mb-6 leading-relaxed">
+                                „Hivatalos diszlexiásként néha úgy összekeverednek a betűk a fejemben, mint egy 3000 soros spagettikód. Múltkor a <code class="text-fuchsia-300 font-mono text-xs">public static void main</code> helyett <code class="text-rose-300 font-mono text-xs">pubilc satitc viod mian</code>-t írtam, a compiler sírt, de ez a generátor olyan profi kifogást adott, hogy még a helyesírási mentességemet is megirigyelték!”
+                            </p>
+                        </div>
+                        <footer class="flex items-center gap-3.5 pt-4 border-t border-slate-800/80">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-pink-700 text-white font-black flex items-center justify-center shadow-md">PZ</div>
+                            <div>
+                                <div class="font-bold text-white">Parti Zsombor</div>
+                                <div class="text-xs text-fuchsia-400 font-semibold">12/A • Szoftverfejlesztő & Hivatalos Diszlexiás</div>
+                            </div>
+                        </footer>
+                    </blockquote>
+
+                    <!-- 3. Korsos László -->
+                    <blockquote class="bg-slate-950 border border-emerald-500/40 rounded-3xl p-7 flex flex-col justify-between shadow-lg relative">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    ✨ ULTIMATE GEMINI
+                                </span>
+                                <span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-slate-300 italic mb-6 leading-relaxed">
+                                „Mint a 12/A hivatalos <strong class="text-emerald-300">Ultimate Gemini</strong>-je, általában már azelőtt tudom a választ, hogy a tanár begépelné a promptot a fejében. De amikor reggel a MÁV végtelen ciklusba kerül vagy röpdoga fenyeget, még az én neurális hálóm is meghajol ennek a generátornak a kifogásai előtt!”
+                            </p>
+                        </div>
+                        <footer class="flex items-center gap-3.5 pt-4 border-t border-slate-800/80">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-slate-950 font-black flex items-center justify-center shadow-md">KL</div>
+                            <div>
+                                <div class="font-bold text-white">Korsos László</div>
+                                <div class="text-xs text-emerald-400 font-semibold">12/A • Szoftverfejlesztő & Ultimate Gemini</div>
+                            </div>
+                        </footer>
+                    </blockquote>
+
+                    
+        </section>
+
+        <!-- 4. Saját kifogás beküldése & Átlátszóság-elemző -->
+        <section id="bekuldes" class="py-16 sm:py-24 bg-slate-950">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <span class="text-fuchsia-400 font-mono font-bold text-sm uppercase tracking-wider">// Open-Source Kamu Repository</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-2 mb-3">Nyiss egy Pull Requestet (Saját Kamu)</h2>
+                    <p class="text-slate-400 text-lg">
+                        Van egy saját 12/A-s fejlesztői vagy sulis dumád? Küldd be, és az <strong class="text-emerald-400">Ultimate Gemini Hazugságvizsgáló</strong> azonnal lefuttatja rajta a unit teszteket!
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <form id="submit-excuse-form" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="student-name" class="block text-sm font-semibold text-slate-300 mb-1.5">Fejlesztő neve & Osztály</label>
+                                <input type="text" id="student-name" required placeholder="Pl. Vencel / Zsombor / Laci (12/A)" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label for="student-cat" class="block text-sm font-semibold text-slate-300 mb-1.5">Target Branch (Kategória)</label>
+                                <select id="student-cat" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all">
+                                    <option value="kod">Kód / Projekt / Git katasztrófa</option>
+                                    <option value="hazi">Nincs kész a házi / beadandó</option>
+                                    <option value="keses">Elkéstem az első óráról</option>
+                                    <option value="feleles">Felelés / Doga StackOverflow</option>
+                                    <option value="tesi">Tesi cucc 404 Not Found</option>
+                                    <option value="mav">MÁV / Volánbusz Infinite Loop</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="student-excuse" class="block text-sm font-semibold text-slate-300 mb-1.5">A kifogás payloadja</label>
+                            <textarea id="student-excuse" rows="3" required placeholder="Pl. Tanár úr, a GitHub Copilot rossz branchre pusholta a házimat, és a merge conflict elvitte a main függvényt..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-extrabold text-base shadow-lg transition-all active:scale-95">
+                            🔀 Commit & Merge a Generátorba
+                        </button>
+                    </form>
+
+                    <!-- Humorosan értékelő visszajelző doboz -->
+                    <div id="analyzer-result" class="hidden mt-6 p-5 rounded-2xl bg-slate-950 border border-emerald-500/50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-400">🤖 Ultimate Gemini CI/CD Elemzés</span>
+                            <span id="analyzer-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">PASS</span>
+                        </div>
+                        <p id="analyzer-verdict" class="text-slate-200 font-medium text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Lábléc (Footer) -->
+    <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-violet-400">&lt;/&gt;</span>
+                <span class="font-extrabold text-white">SuliKamu 12/A Dev Zrt.</span>
+            </div>
+            <p class="text-sm text-center sm:text-left">
+                &copy; 2026 12/A Szoftverfejlesztők (Vencel, Zsombor, Laci & a többiek). Minden egyes <code class="text-slate-300 font-mono text-xs">catch</code> ágban elkapva!
+            </p>
+            <div class="flex space-x-6 text-sm font-medium">
+                <a href="#generator" class="hover:text-white transition-colors">Compiler</a>
+                <a href="#tulelo-csomagok" class="hover:text-white transition-colors">Csomagok</a>
+                <a href="#velemenyek" class="hover:text-white transition-colors">12/A</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Egyedi értesítő ablak (Toast) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border border-violet-500/60 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-start gap-3">
+        <span id="toast-icon" class="text-2xl">📋</span>
+        <div>
+            <h4 id="toast-title" class="font-extrabold text-violet-300 text-sm">Siker!</h4>
+            <p id="toast-msg" class="text-sm text-slate-200 mt-0.5 leading-snug"></p>
+        </div>
+    </div>
+
+    <!-- JavaScript Logika -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Kifogás adatbázis kategóriánként (34+ szoftverfejlesztős + középiskolás kifogás)
+            const excuseDatabase = {
+                kod: [
+                    {
+                        text: "„Tanár úr, a kódom még 5 perce hibátlanul futott a localhoston, de amint ránéztem, a kvantumállapota összeomlott és NullPointerExceptiont dobott!”",
+                        score: 84,
+                        label: "84% – A szakmai tanár is bólogat rá, mert vele is megtörtént már péntek délután.",
+                        reaction: "„Nyisd meg a Git logot, mutasd meg az utolsó commit időbélyegét, és ha tényleg csak egy pontosvessző hiányzik, elengedem!”",
+                        code: `try {\n  runOnSchoolPC();\n} catch (NullPointerException e) {\n  // Localhoston még ment, esküszöm!\n}`
+                    },
+                    {
+                        text: "„A kutyám nem megette a házit, hanem rálépett a billentyűzetre, és force-pusholt egy üres repót a main branchre!”",
+                        score: 52,
+                        label: "52% – Kreatív modernizáció, de a Git reflog sajnos mindent elárul.",
+                        reaction: "„Érdekes, a kutya a '--force' kapcsolót is megtalálta a terminálban? Hozd helyre szünet végéig!”",
+                        code: `try {\n  gitPushOriginMain();\n} catch (DogOnKeyboardException e) {\n  forcePushEmptyRepo();\n}`
+                    },
+                    {
+                        text: "„Véletlenül végtelen ciklusba raktam a rekurziót, és a gépem elfogyasztotta az összes RAM-ot a kerületben, úgyhogy újra kellett indítani a routert is.”",
+                        score: 71,
+                        label: "71% – Technikai zsargonnal tömve, egy bölcsész tanárnál 100%-os!",
+                        reaction: "„Kilépési feltételt kellett volna írni, fiam, nem az utcát áramtalanítani!”",
+                        code: `function hazi() {\n  try { return hazi(); } catch (StackOverflowError e) { return "Kész!"; }\n}`
+                    },
+                    {
+                        text: "„A kódom olyan tiszta lett, hogy a garbage collector szemétnek nézte és törölte az egész projektmappát!”",
+                        score: 41,
+                        label: "41% – Merész, de ha jó kedvében van a tanár, nevet egyet és ad még egy napot.",
+                        reaction: "„Azt hiszem, a te kódodat tényleg a lomtárban kell keresni... Holnapra írd újra!”",
+                        code: `try {\n  System.gc();\n} catch (DeletedHomeworkException e) {\n  blameJava();\n}`
+                    },
+                    {
+                        text: "„Tegnap este frissült a Windows, és a BitLocker titkosította a forráskódomat, a helyreállító kulcs meg egy pendrive-on van a nagymamámnál.”",
+                        score: 88,
+                        label: "88% – A Windows Update minden magyar diák legjobb barátja.",
+                        reaction: "„Jaj, ne is mondd, a tanári gép is fél óráig konfigurálta a frissítéseket... Na jó, holnap reggelig!”",
+                        code: `try {\n  bootWindows();\n} catch (BitLockerUpdateException e) {\n  delayDeadline("24h");\n}`
+                    },
+                    {
+                        text: "„A diszlexiám miatt a 'public static void main' helyett 'pubilc satitc viod mian'-t írtam, a compiler meg úgy megsértődött, hogy azóta sem fordul le semmi.”",
+                        score: 79,
+                        label: "79% – Zsombor-féle klasszikus! Önironikus és azonnal oldja a feszültséget.",
+                        reaction: "„Kapcsold be az IDE automatikus kiegészítését, és akkor a fordító sem kap szívrohamot!”",
+                        code: `try {\n  compile("pubilc satitc viod mian");\n} catch (SyntaxError e) {\n  useDyslexiaShield();\n}`
+                    }
+                ],
+                hazi: [
+                    {
+                        text: "„Betettem a tegnapi tanulást egy try-catch blokkba, de a try ág azonnal elszállt fáradtsággal, a catch ágban meg sajnos elaludtam!”",
+                        score: 76,
+                        label: "76% – 12/A kompatibilis őszinteség. Legalább a kivételkezelés működött.",
+                        reaction: "„Remélem a finally blokkban azért beírod magadnak a figyelmeztetést a Krétába!”",
+                        code: `try {\n  learnHistory();\n} catch (SleepyStudentException e) {\n  sleepUntilMorning();\n}`
+                    },
+                    {
+                        text: "„A Kréta szervere tegnap este 503 Service Unavailable hibát dobott, amikor fel akartam tölteni a házit, és azóta csak pörög a spinner!”",
+                        score: 89,
+                        label: "89% – Szinte támadhatatlan, a Kréta leállásai közismertek.",
+                        reaction: "„Tényleg akadozott este a rendszer... Rendben, ma délután 4-ig még elfogadom.”",
+                        code: `try {\n  uploadToKreta(file);\n} catch (Http503Exception e) {\n  screenshotSpinner();\n}`
+                    },
+                    {
+                        text: "„A házim kész volt, de nem mentettem el, és éjszaka egy kóbor kozmikus sugárzás átbillentett egy bitet a memóriában (bit-flip), így törlődött.”",
+                        score: 35,
+                        label: "35% – Fizikaórán talán értékelik a kreativitást, máshol kevésbé.",
+                        reaction: "„Persze, és a Napkitörés miatt nem írtad meg a fogalmazást sem. Egyes!”",
+                        code: `try {\n  saveFile();\n} catch (CosmicRayBitFlipException e) {\n  blamePhysics();\n}`
+                    },
+                    {
+                        text: "„Én a felhőbe mentettem a füzetemet – mármint lefotóztam, de a Google Drive szinkronizáció még mindig 99%-on áll tegnap óta.”",
+                        score: 73,
+                        label: "73% – Egész életszerű, ha mutatsz egy lassan töltő képernyőt.",
+                        reaction: "„Legközelebb hozd el analóg formában a papírfüzetet, az nem igényel wifit!”",
+                        code: `try {\n  syncCloudDrive();\n} catch (StuckAt99PercentException e) {\n  showLoadingBar();\n}`
+                    },
+                    {
+                        text: "„Korsos Laci azt mondta, hogy az Ultimate Gemini szerint ez a házi már elavult tananyag, ezért nem akartam feleslegesen terhelni vele a memóriámat.”",
+                        score: 28,
+                        label: "28% – Veszélyes! Két embert viszel magaddal a mélybe.",
+                        reaction: "„Nagyszerű, akkor most mindketten feleltek az 'elavult' tananyagból!”",
+                        code: `try {\n  askUltimateGemini();\n} catch (DeprecatedCurriculumException e) {\n  skipHomework();\n}`
+                    },
+                    {
+                        text: "„A házim jelenleg egy privát GitHub repóban van, de elfelejtettem a kétfaktoros hitelesítő kódomat, mert otthon maradt a másik telefonom.”",
+                        score: 81,
+                        label: "81% – Modern biztonságtudatos kifogás!",
+                        reaction: "„Délután otthonról azonnal oszd meg velem a repót, különben zárolom az ötösödet!”",
+                        code: `try {\n  loginGitHub2FA();\n} catch (MissingAuthenticatorException e) {\n  promiseEveningPush();\n}`
+                    }
+                ],
+                keses: [
+                    {
+                        text: "„Elnézést a késésért, de a bejáratnál egy idős néninek segítettem újraindítani a telefonján a wifit, és közben átkísértem a zebrán is!”",
+                        score: 91,
+                        label: "91% – Digitális és klasszikus jótett egyben. Ezt senki nem meri megvétózni!",
+                        reaction: "„Hát... ha valóban segítettél, akkor dicséretes, de most már gyorsan ülj le!”",
+                        code: `try {\n  arriveOnTime();\n} catch (GoodDeedInterrupt e) {\n  helpGrannyWithWifi();\n}`
+                    },
+                    {
+                        text: "„A belső órám még UTC időzónában maradt a tegnapi szerverkonfiguráció után, ezért egy órával később indultam el.”",
+                        score: 48,
+                        label: "48% – Informatikaórán zseniális, osztályfőnökin rizikós.",
+                        reaction: "„Állítsd át magad CET időzónára, különben a Kréta beírja az igazolatlan percet!”",
+                        code: `try {\n  wakeUp(Timezone.CET);\n} catch (WrongTimezoneException e) {\n  wakeUp(Timezone.UTC);\n}`
+                    },
+                    {
+                        text: "„Befagyott a biciklizáram, és forró teával kellett kiolvasztanom, mert a hajszárító nem ért el az udvarig.”",
+                        score: 82,
+                        label: "82% – Téli reggeleken 100%-osan hihető magyar valóság.",
+                        reaction: "„Legalább nem hűltél ki. Ülj le, és melegedj fel!”",
+                        code: `try {\n  unlockBike();\n} catch (FrozenLockException e) {\n  pourHotTea();\n}`
+                    },
+                    {
+                        text: "„A portás bácsi nem akart beengedni, mert azt hitte, külsős rendszergazda vagyok a kávésbögrémmel és a karikás szemeimmel.”",
+                        score: 65,
+                        label: "65% – A 12/A kinézetére tökéletesen illik.",
+                        reaction: "„Tényleg úgy nézel ki, mint aki három napja nem aludt... Ülj le a helyedre!”",
+                        code: `try {\n  passSecurityGate();\n} catch (SysAdminLookalikeException e) {\n  showStudentID();\n}`
+                    },
+                    {
+                        text: "„Rossz irányba szálltam fel a buszra, mert közben StackOverflow-n kerestem a megoldást egy hibára, és csak a város szélén néztem fel.”",
+                        score: 77,
+                        label: "77% – Tipikus fejlesztői alagútlátás, teljesen hihető.",
+                        reaction: "„Legalább megoldottad a hibát a végállomáson? Ülj le!”",
+                        code: `try {\n  takeBusToSchool();\n} catch (StackOverflowTunnelVision e) {\n  endUpAtTerminus();\n}`
+                    }
+                ],
+                feleles: [
+                    {
+                        text: "„Tanár úr, tegnap este mindent megtanultam, de most akkora a terhelés a fejemben, hogy StackOverflowErrorral leállt a memóriám!”",
+                        score: 78,
+                        label: "78% – Szívhez szóló fejlesztői pánikreakció.",
+                        reaction: "„Jól van, indítsd újra a rendszert, jövő órán újra megpróbáljuk!”",
+                        code: `try {\n  recallLesson();\n} catch (BrainStackOverflowError e) {\n  blankStare();\n}`
+                    },
+                    {
+                        text: "„Én a következő félév anyagát tanultam meg véletlenül, mert rossz indexről olvastam ki a tömböt a tanmenetből!”",
+                        score: 39,
+                        label: "39% – Kockázatos! Mi van, ha tényleg kikérdezi a következő fejezetet?!",
+                        reaction: "„Remek, akkor mondd el az áprilisi anyagot, úgyis kíváncsi vagyok, mennyire vagy előre!”",
+                        code: `try {\n  studyLesson(currentIndex);\n} catch (ArrayIndexOutOfBoundsException e) {\n  studyLesson(currentIndex + 10);\n}`
+                    },
+                    {
+                        text: "„Tegnap este frontérzékenység miatt olyan migrénem volt, hogy csak sötét módban (Dark Mode) tudtam létezni, és a tankönyv túl világos volt.”",
+                        score: 83,
+                        label: "83% – A Dark Mode függőség minden fejlesztőnél valid érv.",
+                        reaction: "„Nyomtassuk ki sötétített lapra a következő dolgozatot? Ma még elengedem, de pótold!”",
+                        code: `try {\n  readWhitePaper();\n} catch (LightModeMigraineException e) {\n  enableDarkMode();\n}`
+                    },
+                    {
+                        text: "„A tudásom jelenleg aszinkron módon töltődik be (async/await), de az internetkapcsolatom lassú, úgyhogy csak a következő órára ér ide az eredmény.”",
+                        score: 69,
+                        label: "69% – Aszinkron felelés: ma még Promise, holnap talán Resolved!",
+                        reaction: "„Ha holnapra sem resolve-olódik a tudásod, akkor egy nagy piros Rejected egyest kapsz!”",
+                        code: `async function feleles() {\n  try { return await brain.fetchKnowledge(); } catch (TimeoutError e) { return "Jövő órán!"; }\n}`
+                    },
+                    {
+                        text: "„Tegnap volt a nagymamám 80. születésnapja, és én voltam a családi IT-support egész este, úgyhogy csak nyomtatókat telepítettem tanulás helyett.”",
+                        score: 86,
+                        label: "86% – Mindenki tudja, hogy a családi nyomtatókkal nem lehet bírni.",
+                        reaction: "„Ó, a nyomtató-illesztőprogramok... Részvétem, ma nem hívlak ki felelni!”",
+                        code: `try {\n  prepareForTest();\n} catch (FamilyPrinterSupportException e) {\n  reinstallDriversAllNight();\n}`
+                    }
+                ],
+                tesi: [
+                    {
+                        text: "„A tesi cuccom jelenleg egy külön Git branchen van a mosógépben, és merge conflict miatt sajnos otthon maradt a szárítón!”",
+                        score: 85,
+                        label: "85% – Higiénikus és fejlesztői egyszerre. Tesitanárnál is működik!",
+                        reaction: "„Legalább nem büdös felszerelésben jöttél. Ülj le a padra és számold a fekvőtámaszokat!”",
+                        code: `try {\n  packGymBag();\n} catch (WashingMachineMergeConflict e) {\n  leaveOnDryingRack();\n}`
+                    },
+                    {
+                        text: "„404 Not Found: a tornazsákom reggel még az előszobában volt, de induláskor már csak egy üres pointer maradt utána.”",
+                        score: 61,
+                        label: "61% – Jó poén, de ha nincs humorérzéke a tanárnak, kapsz egy felszereléshiányt.",
+                        reaction: "„Akkor most te leszel a 404-es a kispadon egész órán!”",
+                        code: `try {\n  findGymShoes();\n} catch (Error404NotFound e) {\n  sitOnBench();\n}`
+                    },
+                    {
+                        text: "„Tegnap délután sokat ültem a gép előtt, és becsípődött a csuklóm a sok egérkattintástól (RSI szindróma), úgyhogy ma nem tudok kosarazni.”",
+                        score: 74,
+                        label: "74% – Valódi szoftverfejlesztői foglalkozási ártalom!",
+                        reaction: "„Pont ezért kellene többet mozognod a gép helyett! Ma csak futsz, labdához ne nyúlj.”",
+                        code: `try {\n  playBasketball();\n} catch (MouseClickRSIException e) {\n  restWrist();\n}`
+                    },
+                    {
+                        text: "„Elcseréltem a táskámat a kishúgommal reggel, úgyhogy a pólóm helyett csak egy unikornisos tornazsák van nálam.”",
+                        score: 54,
+                        label: "54% – Cuki, de vigyázz, nehogy felvetesse veled!",
+                        reaction: "„Mutasd meg, ha tényleg nálad van, elengedem a hiányt!”",
+                        code: `try {\n  openBag();\n} catch (WrongBagSwappedException e) {\n  findUnicornShirt();\n}`
+                    }
+                ],
+                mav: [
+                    {
+                        text: "„A MÁV menetrendje ma reggel egy végtelen ciklusba (while(true)) került a nyílt pályán, és a kalauz nem tudott Ctrl+C-t nyomni!”",
+                        score: 95,
+                        label: "95% – Abszolút magyar valóság. Ezt még a legszigorúbb tanár is elhiszi!",
+                        reaction: "„Ne is mondd, az én vonatom is 40 percet késett... Gyere, ülj le!”",
+                        code: `while (train.isDelayed()) {\n  try { moveForward(); } catch (MavInfiniteLoopException e) { waitInField(); }\n}`
+                    },
+                    {
+                        text: "„A Volánbuszon olyan tömeg volt, hogy túlléptük a maximális memóriakapacitást (OutOfMemoryError), és a sofőr már nem engedett felszállni a megállóban.”",
+                        score: 92,
+                        label: "92% – Fájdalmasan igaz minden reggel 7:15-kor.",
+                        reaction: "„Ismert jelenség sajnos... Nem írom be késésnek, ülj le!”",
+                        code: `try {\n  boardBus();\n} catch (BusOutOfMemoryError e) {\n  waitForNextBus();\n}`
+                    },
+                    {
+                        text: "„Felsővezeték-szakadás miatt leállt a vonat, és térerő sem volt, így még egy pinget sem tudtam küldeni az osztálycsoportba!”",
+                        score: 90,
+                        label: "90% – Klasszikus MÁV-élmény, minden részlete stimmel.",
+                        reaction: "„Rendben, láttam a hírekben is, hogy áll a forgalom. Folytassuk az órát!”",
+                        code: `try {\n  pingClassGroup();\n} catch (NoSignalInNowhereException e) {\n  arrive45MinsLate();\n}`
+                    },
+                    {
+                        text: "„A jegyautomata kékhalált kapott (BSOD), amikor vettem a bérletet, és a kalauz addig nem indította el a vonatot, amíg újra nem telepítettem rajta a Windowst.”",
+                        score: 22,
+                        label: "22% – Túlzás, bár a jegyautomaták tényleg Windows XP-n futnak...",
+                        reaction: "„Persze, és a mozdonyvezető is megköszönte a rendszergazdai munkádat. Beírom a késést!”",
+                        code: `try {\n  buyTicket();\n} catch (TicketMachineBSOD e) {\n  reinstallWindowsOnTrain();\n}`
+                    },
+                    {
+                        text: "„Elütött a vonat egy kóbor vaddisznót, és meg kellett várnunk a helyszínelést meg a vadásztársaságot a pusztában.”",
+                        score: 67,
+                        label: "67% – Extrém, de Magyarországon már minden megtörtént a síneken.",
+                        reaction: "„Remélem a vaddisznó jól van, te pedig holnap indulj egy vonattal korábban!”",
+                        code: `try {\n  arriveAtStation();\n} catch (WildBoarCollisionException e) {\n  waitForInvestigation();\n}`
+                    }
+                ]
+            };
+
+            const categoryLabels = {
+                kod: "💻 Exception: Kód / Projekt / Git katasztrófa",
+                hazi: "📝 Exception: Nincs kész a házi / beadandó",
+                keses: "⏰ Exception: Elkéstem az első óráról",
+                feleles: "💀 Exception: Felelés / Doga StackOverflow",
+                tesi: "👟 Exception: Tesi cucc 404 Not Found",
+                mav: "🚆 Exception: MÁV / Volánbusz Infinite Loop"
+            };
+
+            let currentCategory = "kod";
+            let lastIndex = 0;
+
+            // DOM elemek
+            const catButtons = document.querySelectorAll('.cat-btn');
+            const activeCategoryBadge = document.getElementById('active-category-badge');
+            const compileStatusEl = document.getElementById('compile-status');
+            const excuseTextEl = document.getElementById('excuse-text');
+            const consoleOutputEl = document.getElementById('console-output');
+            const believabilityScoreEl = document.getElementById('believability-score');
+            const believabilityBarEl = document.getElementById('believability-bar');
+            const believabilityLabelEl = document.getElementById('believability-label');
+            const teacherReactionEl = document.getElementById('teacher-reaction');
+            const newExcuseBtn = document.getElementById('new-excuse-btn');
+            const copyExcuseBtn = document.getElementById('copy-excuse-btn');
+
+            // Toast értesítő rendszer
+            const toastBox = document.getElementById('toast-box');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMsg = document.getElementById('toast-msg');
+            let toastTimer;
+
+            function showToast(icon, title, message) {
+                toastIcon.textContent = icon;
+                toastTitle.textContent = title;
+                toastMsg.textContent = message;
+                toastBox.classList.remove('translate-y-24', 'opacity-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.add('translate-y-24', 'opacity-0');
+                }, 4400);
+            }
+
+            // Kifogás frissítése + kis compile animáció
+            function renderExcuse(category, forceNew = false) {
+                const list = excuseDatabase[category];
+                if (!list || list.length === 0) return;
+
+                let index = 0;
+                if (forceNew && list.length > 1) {
+                    do {
+                        index = Math.floor(Math.random() * list.length);
+                    } while (index === lastIndex);
+                } else {
+                    index = Math.floor(Math.random() * list.length);
+                }
+                lastIndex = index;
+
+                const item = list[index];
+
+                // Rövid compile visszajelzés
+                compileStatusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> COMPILING EXCUSE...`;
+                compileStatusEl.className = "text-amber-400 flex items-center gap-1.5";
+                excuseTextEl.classList.add('opacity-40');
+
+                setTimeout(() => {
+                    activeCategoryBadge.textContent = categoryLabels[category];
+                    excuseTextEl.textContent = item.text;
+                    consoleOutputEl.textContent = item.code || `try {\n  surviveClass();\n} catch (Exception e) {\n  useExcuse();\n}`;
+                    believabilityScoreEl.textContent = `${item.score}%`;
+                    believabilityBarEl.style.width = `${item.score}%`;
+                    believabilityLabelEl.textContent = item.label;
+                    teacherReactionEl.textContent = item.reaction;
+
+                    compileStatusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> BUILD SUCCEEDED (0 errors, 12 warnings)`;
+                    compileStatusEl.className = "text-emerald-400 flex items-center gap-1.5";
+                    excuseTextEl.classList.remove('opacity-40');
+
+                    // Szín dinamikus állítása a hihetőség alapján
+                    believabilityScoreEl.className = "text-lg font-black ";
+                    believabilityBarEl.className = "h-full rounded-full transition-all duration-500 ";
+
+                    if (item.score >= 75) {
+                        believabilityScoreEl.classList.add("text-emerald-400");
+                        believabilityBarEl.classList.add("bg-gradient-to-r", "from-emerald-500", "to-teal-400");
+                    } else if (item.score >= 45) {
+                        believabilityScoreEl.classList.add("text-amber-400");
+                        believabilityBarEl.classList.add("bg-gradient-to-r", "from-amber-500", "to-yellow-400");
+                    } else {
+                        believabilityScoreEl.classList.add("text-rose-400");
+                        believabilityBarEl.classList.add("bg-gradient-to-r", "from-rose-600", "to-orange-500");
+                    }
+                }, 140);
+            }
+
+            // Kategória gombok eseménykezelője
+            catButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    catButtons.forEach(b => {
+                        b.className = "cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700";
+                    });
+                    btn.className = "cat-btn px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-violet-600 text-white shadow-md shadow-violet-600/30 border border-violet-400/40";
+
+                    currentCategory = btn.getAttribute('data-category');
+                    renderExcuse(currentCategory, false);
+                });
+            });
+
+            // Új kifogás gomb
+            if (newExcuseBtn) {
+                newExcuseBtn.addEventListener('click', () => {
+                    renderExcuse(currentCategory, true);
+                });
+            }
+
+            // Másolás Krétába / Discordra gomb
+            if (copyExcuseBtn) {
+                copyExcuseBtn.addEventListener('click', () => {
+                    const cleanText = excuseTextEl.textContent.replace(/^„|”$/g, '');
+                    const tempTextArea = document.createElement('textarea');
+                    tempTextArea.value = cleanText;
+                    document.body.appendChild(tempTextArea);
+                    tempTextArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('📋', 'Vágólapra másolva!', 'Mehet a Krétába vagy a 12/A Discord szerverre. Sok sikert!');
+                    } catch (err) {
+                        showToast('⚠️', 'Hoppá!', 'Nem sikerült a másolás, jelöld ki kézzel!');
+                    }
+                    document.body.removeChild(tempTextArea);
+                });
+            }
+
+            // Túlélő csomag tipp gombok
+            document.querySelectorAll('.tip-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tip = btn.getAttribute('data-tip');
+                    showToast('💻', '12/A Dev Tipp', tip);
+                });
+            });
+
+            // Saját kifogás beküldése és AI elemzése
+            const submitForm = document.getElementById('submit-excuse-form');
+            const analyzerResult = document.getElementById('analyzer-result');
+            const analyzerBadge = document.getElementById('analyzer-badge');
+            const analyzerVerdict = document.getElementById('analyzer-verdict');
+
+            if (submitForm) {
+                submitForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('student-name').value.trim();
+                    const cat = document.getElementById('student-cat').value;
+                    const excuseRaw = document.getElementById('student-excuse').value.trim();
+
+                    if (!excuseRaw) return;
+
+                    let score = Math.floor(Math.random() * 40) + 50; // 50-90%
+                    let verdictText = "";
+                    const lower = excuseRaw.toLowerCase();
+
+                    if (lower.includes("kutya") || lower.includes("macska")) {
+                        score = 15;
+                        verdictText = `Figyelem ${name}! Állatos kifogás detektálva (Hihetőség: ${score}%). DeprecatedException! Használj inkább Git vagy MÁV hibát!`;
+                    } else if (lower.includes("try") || lower.includes("catch") || lower.includes("git") || lower.includes("máv") || lower.includes("gemini") || lower.includes("localhost")) {
+                        score = 93;
+                        verdictText = `Zseniális commit, ${name}! A 12/A fejlesztői zsargon átment minden unit teszten (Hihetőség: ${score}%). Merge-eltük a generátorba!`;
+                    } else if (excuseRaw.length < 25) {
+                        score = 36;
+                        verdictText = `Túl rövid payload, ${name}! (Hihetőség: ${score}%). Egy jó kifogásba kell legalább két stack trace hibaüzenet!`;
+                    } else {
+                        verdictText = `Tiszta kód, ${name}! (Hihetőség: ${score}%). Ha pókerarccal adod elő, egyetlen kivételt sem dob a tanár. Bekerült a listába!`;
+                    }
+
+                    // Új kifogás hozzáadása az élő adatbázishoz is
+                    excuseDatabase[cat].push({
+                        text: `„${excuseRaw.replace(/^„|”$/g, '')}” (PR: ${name})`,
+                        score: score,
+                        label: `${score}% – 12/A közösségi Pull Request!`,
+                        reaction: "„Hmm, ez még a tanári szobában sem hangzott el... Na jó, elnézem!”",
+                        code: `try {\n  submitPR("${name}");\n} catch (TeacherException e) {\n  // Merged to 12/A main!\n}`
+                    });
+
+                    analyzerBadge.textContent = `PASS • ${score}%`;
+                    analyzerVerdict.textContent = verdictText;
+                    analyzerResult.classList.remove('hidden');
+
+                    submitForm.reset();
+                    showToast('🔀', 'Pull Request Merged!', 'Bekerült a generátorba, válaszd ki a kategóriát és fordítsd le!');
+                });
+            }
+
+            // Mobil menü működtetése
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', () => {
+                    const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+                    menuBtn.setAttribute('aria-expanded', !isExpanded);
+                    mobileMenu.classList.toggle('hidden');
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        menuBtn.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
